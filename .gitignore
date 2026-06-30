@@ -1,0 +1,26 @@
+# VS Code
+.vscode/
+
+# Python virtual environments
+.venv/
+**/.venv/
+
+# CMake and C/C++ build artifacts
+**/build/
+**/build-*/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/Makefile
+**/compile_commands.json
+
+# Binaries and objects
+**/*.o
+**/*.a
+**/*.so
+**/*.out
+
+# macOS / misc editor artifacts
+.DS_Store
+*.swp
+*.swo
