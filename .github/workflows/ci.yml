@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Job 1: Format check ─────────────────────────────────────────────────────
+  format-check:
+    name: Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: sudo apt-get install -y clang-format
+
+      - name: Set up Python venv and CMake
+        run: |
+          python3 -m venv pi/ioting-pi/.venv
+          pi/ioting-pi/.venv/bin/pip install --upgrade pip cmake
+
+      - name: Configure
+        working-directory: pi/ioting-pi
+        run: .venv/bin/cmake --preset native-debug
+
+      - name: Check formatting
+        working-directory: pi/ioting-pi
+        run: .venv/bin/cmake --build --preset native-debug --target format-check
+
+  # ── Job 2: Build, test, cross-compile ──────────────────────────────────────
+  build-and-test:
+    name: Build, Test, Cross-compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            gcc-aarch64-linux-gnu \
+            g++-aarch64-linux-gnu \
+            binutils-aarch64-linux-gnu
+
+      - name: Set up Python venv and CMake
+        run: |
+          python3 -m venv pi/ioting-pi/.venv
+          pi/ioting-pi/.venv/bin/pip install --upgrade pip cmake
+
+      - name: Cache GTest (FetchContent)
+        uses: actions/cache@v4
+        with:
+          path: pi/ioting-pi/build/_deps
+          key: ${{ runner.os }}-gtest-${{ hashFiles('pi/ioting-pi/CMakeLists.txt') }}
+
+      - name: Configure (native debug)
+        working-directory: pi/ioting-pi
+        run: .venv/bin/cmake --preset native-debug
+
+      - name: Build (native debug)
+        working-directory: pi/ioting-pi
+        run: .venv/bin/cmake --build --preset native-debug -j
+
+      - name: Run tests
+        working-directory: pi/ioting-pi
+        run: .venv/bin/ctest --preset native-test --output-on-failure
+
+      - name: Configure (aarch64 release)
+        working-directory: pi/ioting-pi
+        run: .venv/bin/cmake --preset aarch64-release
+
+      - name: Cross-build (aarch64 release)
+        working-directory: pi/ioting-pi
+        run: .venv/bin/cmake --build --preset aarch64-release -j
+
+      - name: Verify aarch64 binary architecture
+        run: file pi/ioting-pi/build-aarch64/ioting-agent | grep -q "ARM aarch64"
