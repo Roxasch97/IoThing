@@ -12,7 +12,7 @@ jobs:
     name: Format Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install clang-format
         run: sudo apt-get install -y clang-format-14 && sudo ln -sf /usr/bin/clang-format-14 /usr/local/bin/clang-format
@@ -35,7 +35,7 @@ jobs:
     name: Build, Test, Cross-compile
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install system dependencies
         run: |
@@ -52,7 +52,7 @@ jobs:
           pi/ioting-pi/.venv/bin/pip install --upgrade pip cmake
 
       - name: Cache GTest (FetchContent)
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: pi/ioting-pi/build/_deps
           key: ${{ runner.os }}-gtest-${{ hashFiles('pi/ioting-pi/CMakeLists.txt') }}
