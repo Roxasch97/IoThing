@@ -21,6 +21,7 @@ endif()
 add_executable(ioting-agent
     src/main.cpp
     src/sensor/bme280_sysfs_reader.cpp
+    src/config/runtime_config.cpp
 )
 
 target_include_directories(ioting-agent
@@ -29,3 +30,24 @@ target_include_directories(ioting-agent
 )
 
 install(TARGETS ioting-agent RUNTIME DESTINATION bin)
+
+# ── Formatting ────────────────────────────────────────────────────────────────
+find_program(CLANG_FORMAT_EXECUTABLE clang-format)
+if(CLANG_FORMAT_EXECUTABLE)
+    file(GLOB_RECURSE ALL_SOURCE_FILES
+        ${CMAKE_SOURCE_DIR}/src/*.cpp
+        ${CMAKE_SOURCE_DIR}/src/*.hpp
+    )
+    add_custom_target(format
+        COMMAND ${CLANG_FORMAT_EXECUTABLE} -i ${ALL_SOURCE_FILES}
+        COMMENT "Formatting source files with clang-format"
+        VERBATIM
+    )
+    add_custom_target(format-check
+        COMMAND ${CLANG_FORMAT_EXECUTABLE} --dry-run --Werror ${ALL_SOURCE_FILES}
+        COMMENT "Checking source formatting with clang-format"
+        VERBATIM
+    )
+else()
+    message(WARNING "clang-format not found: format/format-check targets unavailable")
+endif()
