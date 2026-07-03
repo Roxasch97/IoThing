@@ -34,6 +34,17 @@
     {
       "name": "aarch64-release",
       "configurePreset": "aarch64-release"
+    },
+    {
+    "name": "native-test",
+    "configurePreset": "native-debug"
     }
-  ]
+  ],
+  "testPresets": [
+    {
+        "name": "native-test",
+        "configurePreset": "native-debug",
+        "output": { "outputOnFailure": true }
+    }
+]
 }
