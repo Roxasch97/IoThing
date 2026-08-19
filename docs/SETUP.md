@@ -176,17 +176,24 @@ cmake --build --preset native-debug --target format-check
 
 ## 12. Runtime Configuration
 
+Current implemented runtime path:
+- BME280 read via Linux IIO sysfs
+- JSON payload serialization
+- `stdout` transport for local verification
+- `http` transport selection is parsed, but the concrete transport is not implemented yet
+
 The agent reads configuration from environment variables (intended for systemd `EnvironmentFile`):
 
 | Variable | Default | Description |
 |---|---|---|
 | `IOTING_DEVICE_PATH` | `/sys/bus/iio/devices/iio:device0` | IIO sysfs device path |
 | `IOTING_INTERVAL_SECONDS` | `5` | Seconds between sensor reads |
+| `IOTING_TRANSPORT_TYPE` | `stdout` | Telemetry transport selection (`stdout` or `http`) |
 
 CLI flags override environment variables:
 
 ```bash
-ioting-agent --device-path /sys/bus/iio/devices/iio:device0 --interval-seconds 10 --once
+ioting-agent --device-path /sys/bus/iio/devices/iio:device0 --interval-seconds 10 --transport-type stdout --once
 ```
 
 Precedence (highest wins): CLI flags > environment variables > compiled defaults.
