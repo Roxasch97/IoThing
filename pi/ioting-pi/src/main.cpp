@@ -9,6 +9,8 @@
 
 #include "config/runtime_config.hpp"
 #include "sensor/bme280_sysfs_reader.hpp"
+#include "transport/payload_serializer.hpp"
+#include "transport/stdout_transport.hpp"
 
 namespace {
 
@@ -31,11 +33,26 @@ std::string local_now_iso8601() {
 
 int main(int argc, char** argv) {
   ioting::config::RuntimeConfig cfg{};
+
   try {
     cfg = ioting::config::apply_environment(cfg);
     cfg = ioting::config::apply_cli_args(cfg, argc, argv);
   } catch (const std::exception& ex) {
     std::cerr << "Configuration error: " << ex.what() << '\n';
+    return 1;
+  }
+
+  std::unique_ptr<ioting::transport::ITelemetryTransport> transport;
+  try {
+    switch (cfg.transport_type) {
+      case ioting::config::TransportType::stdout_transport:
+        transport = std::make_unique<ioting::transport::StdoutTransport>();
+        break;
+      case ioting::config::TransportType::http:
+        throw std::runtime_error("HTTP transport not implemented yet");
+    }
+  } catch (const std::exception& ex) {
+    std::cerr << "Transport initialization error: " << ex.what() << '\n';
     return 1;
   }
 
@@ -47,15 +64,10 @@ int main(int argc, char** argv) {
   try {
     do {
       const auto sample = reader.read_sample();
+      const auto payload =
+          ioting::transport::serialize_sample(sample, local_now_iso8601());
 
-      std::cout << "{"
-                << "\"timestamp\":\"" << local_now_iso8601() << "\","
-                << "\"temperature_c\":" << std::fixed << std::setprecision(2)
-                << sample.temperature_c << ","
-                << "\"pressure_hpa\":" << std::fixed << std::setprecision(2)
-                << sample.pressure_hpa << ","
-                << "\"humidity_percent\":" << std::fixed << std::setprecision(2)
-                << sample.humidity_percent << "}" << std::endl;
+      transport->send(payload);
 
       if (cfg.once) {
         break;

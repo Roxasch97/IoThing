@@ -11,6 +11,19 @@ RuntimeConfig apply_environment(RuntimeConfig cfg) {
     cfg.device_path = val;
   }
 
+  if (const char* val = std::getenv("IOTING_TRANSPORT_TYPE");
+      val != nullptr && val[0] != '\0') {
+    std::string transport_type_str = val;
+    if (transport_type_str == "stdout") {
+      cfg.transport_type = TransportType::stdout_transport;
+    } else if (transport_type_str == "http") {
+      cfg.transport_type = TransportType::http;
+    } else {
+      throw std::runtime_error("Invalid IOTING_TRANSPORT_TYPE: " +
+                               transport_type_str);
+    }
+  }
+
   if (const char* val = std::getenv("IOTING_INTERVAL_SECONDS");
       val != nullptr) {
     try {
@@ -50,6 +63,16 @@ RuntimeConfig apply_cli_args(RuntimeConfig cfg, int argc, char** argv) {
       }
     } else if (arg == "--once") {
       cfg.once = true;
+    } else if (arg == "--transport-type") {
+      std::string transport_type_str = next_arg(i);
+      if (transport_type_str == "stdout") {
+        cfg.transport_type = TransportType::stdout_transport;
+      } else if (transport_type_str == "http") {
+        cfg.transport_type = TransportType::http;
+      } else {
+        throw std::runtime_error("Invalid transport type: " +
+                                 transport_type_str);
+      }
     } else {
       print_usage(argv[0]);
       throw std::runtime_error("Invalid command line argument: " + arg);
@@ -60,7 +83,8 @@ RuntimeConfig apply_cli_args(RuntimeConfig cfg, int argc, char** argv) {
 
 void print_usage(const char* program_name) {
   std::cerr << "Usage: " << program_name
-            << " [--device-path <path>] [--interval-seconds <n>] [--once]\n";
+            << " [--device-path <path>] [--interval-seconds <n>] [--once] "
+               "[--transport-type <type>]\n";
 }
 
 }  // namespace ioting::config

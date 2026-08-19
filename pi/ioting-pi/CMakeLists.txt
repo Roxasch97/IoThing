@@ -18,14 +18,36 @@ if(IOTING_ENABLE_WARNINGS)
     endif()
 endif()
 
+# External dependencies
+include(FetchContent)
+
+if(NOT CMAKE_CROSSCOMPILING)
+FetchContent_Declare(
+    googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG        v1.14.0
+)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(googletest)
+endif()
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG        v3.11.3
+)
+
+FetchContent_MakeAvailable(nlohmann_json)
+
 add_subdirectory(src/config)
 add_subdirectory(src/sensor)
+add_subdirectory(src/transport)
 
 add_executable(ioting-agent
     src/main.cpp
 )
 
-target_link_libraries(ioting-agent PRIVATE ioting_config ioting_sensor)
+target_link_libraries(ioting-agent PRIVATE ioting_config ioting_sensor ioting_transport)
 
 install(TARGETS ioting-agent RUNTIME DESTINATION bin)
 
@@ -49,16 +71,6 @@ if(CLANG_FORMAT_EXECUTABLE)
 else()
     message(WARNING "clang-format not found: format/format-check targets unavailable")
 endif()
-
-# Tests 
-include(FetchContent)
-FetchContent_Declare(
-    googletest
-    GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG        v1.14.0
-)
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(googletest)
 
 if(NOT CMAKE_CROSSCOMPILING)
     enable_testing()

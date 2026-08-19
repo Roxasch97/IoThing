@@ -42,9 +42,9 @@
   ],
   "testPresets": [
     {
-        "name": "native-test",
-        "configurePreset": "native-debug",
-        "output": { "outputOnFailure": true }
+    "name": "native-test",
+    "configurePreset": "native-debug",
+    "output": { "outputOnFailure": true }
     }
 ]
 }
