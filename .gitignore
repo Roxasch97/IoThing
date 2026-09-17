@@ -27,3 +27,6 @@
 
 # Local secrets
 **/*.key
+
+# Local planning notes
+next_sessions.md
